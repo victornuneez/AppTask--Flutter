@@ -1,3 +1,4 @@
+import 'package:apptask_flutter/screens/welcome_screen.dart';
 import 'package:apptask_flutter/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 
@@ -25,15 +26,9 @@ class MyApp
         scaffoldBackgroundColor: AppColors.secondary,
       ),
       home: Scaffold(
-        appBar: AppBar(
-          title: const Text(
-            'Material App Bar',
-          ),
-        ),
+        appBar: AppBar(),
         body: const Center(
-          child: Text(
-            'Hello World',
-          ),
+          child: WelcomeScreen(),
         ),
       ),
     );
