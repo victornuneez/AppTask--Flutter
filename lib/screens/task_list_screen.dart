@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 import './task_details_screen.dart';
 
+// Widget que representa y maneja la pantalla de lista de tareas
 class TaskListScreen
     extends
         StatefulWidget {
@@ -12,6 +13,7 @@ class TaskListScreen
     super.key,
   });
 
+  // Metodo que crea y conecta el estado de la pantalla con el Widget TaskListScreen.
   @override
   State<
     TaskListScreen
@@ -21,12 +23,13 @@ class TaskListScreen
   }
 }
 
+// Clase que representa y controla el estado de la interfaz.
 class _TaskListScreenState
     extends
         State<
           TaskListScreen
         > {
-  // Instanciamos un objeto de la clase que maneja el almacenamiento de SharedPreferrence.
+  // Instanciamos un objeto de la clase que maneja el almacenamiento.
   final TaskStorage storage = TaskStorage();
 
   // Estado de la interfaz que guarda las tareas.
@@ -35,14 +38,15 @@ class _TaskListScreenState
   >
   tasks = [];
 
+  // Flutter llama a este metodo una sola vez cuando la pantalla se crea, carga al estado las tareas obtenidas del almacenamiento local.
   @override
   void initState() {
-    super.initState();
+    super.initState(); // deja preparado correctamente el objeto State para que flutter pueda manejarlo
 
     loadTasks();
   }
 
-  // Funcion que obtiene la lista de tareas guardadas en SharedPreferences, notifica a flutter sobre el cambio y asigna al estado esa lista.
+  // Funcion que obtiene la lista de tareas guardadas, las guarda en el estado y notifica a flutter sobre el cambio.
   Future<
     void
   >
@@ -123,6 +127,7 @@ class _TaskListScreenState
   Widget build(
     BuildContext context,
   ) {
+    // ESTRUTURA BASICA DE LA PANTALLA
     return Scaffold(
       backgroundColor: AppColors.secondary,
       appBar: AppBar(
@@ -135,10 +140,14 @@ class _TaskListScreenState
           ),
         ),
       ),
+
+      // MARGEN QUE EVITA QUE LA LISTA NO QUEDE PEGADO A LOS BORDES
       body: Padding(
         padding: EdgeInsets.all(
           16,
         ),
+
+        // WIDGET ORGANIZA WIDGETS EN UNA LISTA CON SCROLL.
         child: ListView(
           children: tasks.map(
             (
@@ -148,6 +157,8 @@ class _TaskListScreenState
                 padding: EdgeInsets.only(
                   bottom: 12,
                 ),
+
+                // SE ASIGNA UNA CARD QUE VISUALICE CADA TAREA DEL ESTADO
                 child: TaskCard(
                   task: task,
                   onDelete: () {
@@ -167,27 +178,31 @@ class _TaskListScreenState
         ),
       ),
 
-      // Boton flotante para agregar tareas.
+      // BOTON FLOTANTE PARA AGREGAR TAREAS
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
         onPressed: () {
+          // FUNCION DE FLUTTER PARA ABRIR UNA VENTANA FLOTANTE ENCIMA DE LA PANTALLA ACTUAL
           showDialog(
             context: context,
             builder:
                 (
                   context,
                 ) {
+                  // WIDGET QUE REPRESENTA LA VENTANA Y SU CONTENIDO
                   return AlertDialog(
                     content: SizedBox(
                       height: 150,
                       child: Column(
                         children: [
+                          // CAMPO DE TITULO
                           TextField(
                             controller: titleController,
                             decoration: InputDecoration(
                               labelText: 'Titulo',
                             ),
                           ),
+                          // CAMPO DE DESCRIPCION
                           TextField(
                             controller: descriptionController,
                             decoration: InputDecoration(
@@ -198,6 +213,7 @@ class _TaskListScreenState
                       ),
                     ),
                     actions: [
+                      // BOTON DE GUARDAR
                       ElevatedButton(
                         onPressed: () async {
                           // Crea on objeto que guarda los inputs del usuario.
@@ -225,6 +241,8 @@ class _TaskListScreenState
                           'Guardar',
                         ),
                       ),
+
+                      // BOTON DE CANCELAR
                       ElevatedButton(
                         onPressed: () {
                           Navigator.pop(
@@ -243,6 +261,7 @@ class _TaskListScreenState
                 },
           );
         },
+        // ICONO DE +
         child: Icon(
           Icons.add,
           color: AppColors.secondary,
