@@ -2,6 +2,7 @@ import 'dart:math';
 import '../models/motivational_phrase.dart';
 import '../data/motivational_list_phrases.dart';
 
+// Clase que contiene el metodo para obtener una frase motivacional aleatoria.
 class PhraseService {
   final Random random = Random();
 
@@ -11,6 +12,6 @@ class PhraseService {
       motivationalPhrases.length,
     );
 
-    return motivationalPhrases[index]; // devolvemos el objeto aleatorio de frases.
+    return motivationalPhrases[index]; // devolvemos una frase aleatoria.
   }
 }
