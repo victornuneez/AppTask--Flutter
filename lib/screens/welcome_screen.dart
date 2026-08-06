@@ -3,6 +3,7 @@ import 'package:apptask_flutter/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'task_list_screen.dart';
 
+// Widget que representa la pantalla de bienvenida a la app.
 class WelcomeScreen
     extends
         StatelessWidget {
@@ -14,6 +15,7 @@ class WelcomeScreen
   Widget build(
     BuildContext context,
   ) {
+    // Widget que proporciona una estructura basica de la pantalla
     return Scaffold(
       backgroundColor: AppColors.secondary,
       appBar: AppBar(
@@ -30,6 +32,7 @@ class WelcomeScreen
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            // WIDGET QUE DIBUJA EL TEXTO DE BIENVENIDA
             Text(
               'Bienvenido a la App de Tareas',
               style: TextStyle(
@@ -38,22 +41,24 @@ class WelcomeScreen
                 fontWeight: FontWeight.bold,
               ),
             ),
+
+            // WIDGET QUE PROPORCIONA ESPACIO
             SizedBox(
               height: 20,
             ),
+
+            // BOTON DE NAVEGACION A LA PANTALLA DE LISTA DE TAREAS
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
               ),
               onPressed: () {
                 Navigator.push(
-                  context, // Representa la ubicacion desde donde partir para navegar a la nueva pantalla.
+                  context,
                   MaterialPageRoute(
-                    // le indica a push que pantalla agregar
-                    // MaterialPageRoute es un objeto que envuelve la nueva pantalla para que Navigator pueda mostrarla y administrarla.
-                    builder: // Le otorga a flutter una funcion que podra ejecutar cuando necesite crear la nueva pantalla a mostrar.
+                    builder:
                         (
-                          context, // Pertenece a la nueva pantalla que se esta construyendo.
+                          context,
                         ) {
                           return const TaskListScreen();
                         },
@@ -67,6 +72,8 @@ class WelcomeScreen
                 ),
               ),
             ),
+
+            // BOTON DE NAVEGACION A LA PANTALLA DE FRASES
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
