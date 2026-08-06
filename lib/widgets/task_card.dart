@@ -2,6 +2,7 @@ import 'package:apptask_flutter/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import '../models/task.dart';
 
+// Widget reutilizable que representa visualmente una tarea.
 class TaskCard
     extends
         StatelessWidget {
@@ -21,8 +22,11 @@ class TaskCard
   Widget build(
     BuildContext context,
   ) {
+    //Widget que detecta acciones que hace el usuario con la pantalla, agrega funcionalidad a la Card.
     return GestureDetector(
       onTap: onTap,
+
+      // WIDGET VISUAL QUE FORMA LA CARD.
       child: Card(
         color: AppColors.card,
         child: Padding(
@@ -40,6 +44,8 @@ class TaskCard
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
+              // BOTON PARA BORRAR UNA TAREA.
               IconButton(
                 onPressed: onDelete,
                 icon: Icon(
