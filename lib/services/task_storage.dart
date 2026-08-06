@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/task.dart';
 
+// Clase que centraliza la logica de guardar tareas y recuperar tareas del almacenamiento local.
 class TaskStorage {
-  // Future indica que esta funcion realiza una operacion asincrona.
-  // Funcion que transforma las tareas a un formato que pueda guardarse en SharedPreference.
+  //Esta funcion asincrona conversiona a Json  la lista de objetos Task para almacenarlo en el dispostivo local.
   Future<
     void
   >
@@ -18,7 +18,6 @@ class TaskStorage {
     // Obtenemos la referencia al objeto que nos permitira acceder al almacenamiento local.
     final prefs = await SharedPreferences.getInstance();
 
-    // Recorre cada tarea, convierte cada una a una estructura de datos Map con el metodo toMap() y los guarda en una nueva lista.
     final taskMap = tasks
         .map(
           (
@@ -39,6 +38,7 @@ class TaskStorage {
     );
   }
 
+  // -------------------------------------------------------------------
   // Esta funcion asincrona devolvera una lista de objetos Tasks
   Future<
     List<
@@ -53,13 +53,13 @@ class TaskStorage {
       'tasks',
     );
 
-    // Validamos el caso el caso de que no tengamos ninguna tarea guardada aun, en ese caso devolvemos una lista vacia.
+    // Validamos que no tengamos ninguna tarea guardada aun, en ese caso devolvemos una lista vacia.
     if (tasksJson ==
         null) {
       return [];
     }
 
-    // Obtenemos una lista de tareas de tipo Map.
+    // Conversionamos el JSON a una lista de tareas de tipo Map.
     final List<
       dynamic
     >
