@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/motivational_phrase.dart';
 import '../services/phrase_service.dart';
 
+// Widget que representa la pantalla encargada de mostrar frases motivacionales
 class MotivationScreen
     extends
         StatefulWidget {
@@ -10,16 +11,17 @@ class MotivationScreen
     super.key,
   });
 
+  // Metodo que crea y conecta el estado con el widget MotivationScreen.
   @override
   State<
     MotivationScreen
   >
   createState() {
-    return _MotivationScreenState(); // Cuando se necesite crear el estado de la pantalla utiliza esta clase
+    return _MotivationScreenState();
   }
 }
 
-// Esta clase representa el estado de esta pantalla.
+// Esta clase representa y maneja el estado de esta pantalla.
 class _MotivationScreenState
     extends
         State<
@@ -28,13 +30,13 @@ class _MotivationScreenState
   // Objeto que provee la funcion que devuelve una frase aleatoria.
   final PhraseService phraseService = PhraseService();
 
-  // Variable que guarda datos de tipo MotivationalPhrase.
+  // ESTADO DE LA INTERFAZ
   MotivationalPhrase? currentPhrase;
 
-  // Este metodo se ejecuta una sola vez cuando el estado de la pantalla acaba de ser creado. Carga una frase
+  // Metodo que se ejecuta una vez cuando se crea la pantalla, carga una frase aleatoria al estado.
   @override
   void initState() {
-    super.initState();
+    super.initState(); // Configura lo que flutter necesita para utilizar este estado
 
     loadPhrase();
   }
@@ -52,6 +54,7 @@ class _MotivationScreenState
   Widget build(
     BuildContext context,
   ) {
+    // ESTRUCTURA BASICA
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primary,
@@ -63,10 +66,13 @@ class _MotivationScreenState
           ),
         ),
       ),
+
+      // CENTRALIZA EL CONTENIDO PRINCIPAL
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            // CREA LA CARD QUE CONTENDRA LA FRASE Y AUTOS
             Card(
               color: AppColors.card,
               child: SizedBox(
@@ -77,6 +83,7 @@ class _MotivationScreenState
                   ),
                   child: Column(
                     children: [
+                      // MUESTRA LA FRASE
                       Text(
                         currentPhrase!.text,
                         textAlign: TextAlign.center,
@@ -88,6 +95,8 @@ class _MotivationScreenState
                       SizedBox(
                         height: 20,
                       ),
+
+                      // MUESTRA EL AUTOR
                       Text(
                         currentPhrase!.author,
                       ),
@@ -102,6 +111,8 @@ class _MotivationScreenState
             SizedBox(
               height: 20,
             ),
+
+            // BOTON DE REFRESCAR LA FRASE
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
