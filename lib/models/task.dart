@@ -7,11 +7,10 @@ class Task {
     required this.description,
   });
 
-  // Crea una representacion de los datos de una tarea que otros sistemas puedan entender.(Datos almacenables)
-  // Map estructura de datos de dart que almacena datos en pares de clave y valor.
+  // Funcion que hace la conversion del objeto Task a una estrutura de datos simple Map para facilitar el proceso de guardar una tarea en SharedPreference.
   Map<
-    String, // Indica que la clave sera un string
-    dynamic // Indica que el valor puede ser cualquier tipo.
+    String,
+    dynamic
   >
   toMap() {
     return {
@@ -20,11 +19,10 @@ class Task {
     };
   }
 
-  // Un constructor factory permite controlar como se crea un objeto.
-  // Convierte datos guardados nuevamente en objetos.
+  // Funcion que conversiona un Map a un objeto Task de nuevo, para volver a utilizar el objeto Task en la app.
   factory Task.fromMap(
     Map<
-      String, // Parametro, es el Map que viene de Sharedpreference
+      String,
       dynamic
     >
     map,
