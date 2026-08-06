@@ -1,4 +1,5 @@
 import 'package:apptask_flutter/screens/phrases_screen.dart';
+import 'package:apptask_flutter/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'task_list_screen.dart';
 
@@ -14,13 +15,36 @@ class WelcomeScreen
     BuildContext context,
   ) {
     return Scaffold(
+      backgroundColor: AppColors.secondary,
+      appBar: AppBar(
+        backgroundColor: AppColors.primary,
+        title: Text(
+          'Inicio',
+          style: TextStyle(
+            color: AppColors.text,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
       body: Center(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               'Bienvenido a la App de Tareas',
+              style: TextStyle(
+                fontSize: 22,
+                color: AppColors.primary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(
+              height: 20,
             ),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+              ),
               onPressed: () {
                 Navigator.push(
                   context, // Representa la ubicacion desde donde partir para navegar a la nueva pantalla.
@@ -38,9 +62,15 @@ class WelcomeScreen
               },
               child: Text(
                 'Mis tareas',
+                style: TextStyle(
+                  color: AppColors.text,
+                ),
               ),
             ),
             ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+              ),
               onPressed: () {
                 Navigator.push(
                   context,
@@ -49,13 +79,16 @@ class WelcomeScreen
                         (
                           context,
                         ) {
-                          return const PhrasesScreen();
+                          return const MotivationScreen();
                         },
                   ),
                 );
               },
               child: Text(
                 'Frases del dia',
+                style: TextStyle(
+                  color: AppColors.text,
+                ),
               ),
             ),
           ],
