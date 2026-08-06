@@ -5,6 +5,7 @@ import '../utils/app_colors.dart';
 class TaskDetailScreen
     extends
         StatelessWidget {
+  // Propiedad task que recibe los datos de la tarea
   final Task task;
 
   const TaskDetailScreen({
@@ -16,6 +17,7 @@ class TaskDetailScreen
   Widget build(
     BuildContext context,
   ) {
+    // ESTRUCTURA BASICA DE LA PANTALLA
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.primary,
@@ -27,11 +29,16 @@ class TaskDetailScreen
           ),
         ),
       ),
+
+      // CENTRALIZA EL CONTENIDO PRINCIPAL
       body: Center(
+        // WIDGET QUE PONE LIMITES DE TAMANHO
         child: ConstrainedBox(
           constraints: BoxConstraints(
             maxHeight: 450,
           ),
+
+          // WIDGET QUE CREA LA CARD
           child: Card(
             color: AppColors.card,
             child: SizedBox(
@@ -44,6 +51,7 @@ class TaskDetailScreen
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // MUESTRA EL TITULO DE LA TAREA
                     Text(
                       task.title,
                       textAlign: TextAlign.center,
@@ -56,6 +64,8 @@ class TaskDetailScreen
                     SizedBox(
                       height: 16,
                     ),
+
+                    // MUESTRA LA DESCRIPCION DE LA TAREA
                     Text(
                       task.description,
                       textAlign: TextAlign.center,
