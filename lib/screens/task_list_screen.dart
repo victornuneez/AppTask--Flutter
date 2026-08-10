@@ -1,3 +1,4 @@
+import 'package:apptask_flutter/services/background_app_color.dart';
 import 'package:apptask_flutter/services/task_storage.dart';
 import 'package:apptask_flutter/utils/app_colors.dart';
 import 'package:apptask_flutter/widgets/task_card.dart';
@@ -31,6 +32,7 @@ class _TaskListScreenState
         > {
   // Instanciamos un objeto de la clase que maneja el almacenamiento.
   final TaskStorage storage = TaskStorage();
+  final color = BackgroundAppColor().getBackgroundColor();
 
   // Estado de la interfaz que guarda las tareas.
   List<
@@ -63,6 +65,10 @@ class _TaskListScreenState
   // Objetos controllers que guardaran el titulo y descripcion insertado por el usuario para crear una nueva tarea.
   final titleController = TextEditingController();
   final descriptionController = TextEditingController();
+  final formKey =
+      GlobalKey<
+        FormState
+      >();
 
   // Funcion que elimina una tarea y avisa a flutter del cambio en el estado.
   Future<
@@ -129,7 +135,7 @@ class _TaskListScreenState
   ) {
     // ESTRUTURA BASICA DE LA PANTALLA
     return Scaffold(
-      backgroundColor: AppColors.secondary,
+      backgroundColor: color,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         title: Text(
@@ -192,30 +198,61 @@ class _TaskListScreenState
                   // WIDGET QUE REPRESENTA LA VENTANA Y SU CONTENIDO
                   return AlertDialog(
                     content: SizedBox(
-                      height: 150,
-                      child: Column(
-                        children: [
-                          // CAMPO DE TITULO
-                          TextField(
-                            controller: titleController,
-                            decoration: InputDecoration(
-                              labelText: 'Titulo',
+                      height: 155,
+                      child: Form(
+                        key: formKey,
+                        child: Column(
+                          children: [
+                            // CAMPO DE TITULO
+                            TextFormField(
+                              maxLength: 25,
+                              controller: titleController,
+                              decoration: InputDecoration(
+                                labelText: 'Titulo',
+                              ),
+                              validator:
+                                  (
+                                    value,
+                                  ) {
+                                    if (value ==
+                                            null ||
+                                        value.trim().isEmpty) {
+                                      return 'Campo requerido';
+                                    }
+                                    return null;
+                                  },
                             ),
-                          ),
-                          // CAMPO DE DESCRIPCION
-                          TextField(
-                            controller: descriptionController,
-                            decoration: InputDecoration(
-                              labelText: 'Descripcion',
+                            // CAMPO DE DESCRIPCION
+                            TextFormField(
+                              maxLength: 31,
+                              controller: descriptionController,
+                              decoration: InputDecoration(
+                                labelText: 'Descripcion',
+                              ),
+                              validator:
+                                  (
+                                    value,
+                                  ) {
+                                    if (value ==
+                                            null ||
+                                        value.trim().isEmpty) {
+                                      return 'Campo requerido';
+                                    }
+                                    return null;
+                                  },
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     actions: [
                       // BOTON DE GUARDAR
                       ElevatedButton(
                         onPressed: () async {
+                          if (!formKey.currentState!.validate()) {
+                            return;
+                          }
+
                           // Crea on objeto que guarda los inputs del usuario.
                           final task = Task(
                             title: titleController.text,
