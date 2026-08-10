@@ -1,4 +1,6 @@
 import 'package:apptask_flutter/screens/phrases_screen.dart';
+import 'package:apptask_flutter/services/background_app_color.dart';
+import 'package:apptask_flutter/services/welcome_gretting.dart';
 import 'package:apptask_flutter/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'task_list_screen.dart';
@@ -7,9 +9,12 @@ import 'task_list_screen.dart';
 class WelcomeScreen
     extends
         StatelessWidget {
-  const WelcomeScreen({
+  WelcomeScreen({
     super.key,
   });
+
+  final gretting = WelcomeGretting().getGretting();
+  final color = BackgroundAppColor().getBackgroundColor();
 
   @override
   Widget build(
@@ -17,7 +22,7 @@ class WelcomeScreen
   ) {
     // Widget que proporciona una estructura basica de la pantalla
     return Scaffold(
-      backgroundColor: AppColors.secondary,
+      backgroundColor: color,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         title: Text(
@@ -34,10 +39,10 @@ class WelcomeScreen
           children: [
             // WIDGET QUE DIBUJA EL TEXTO DE BIENVENIDA
             Text(
-              'Bienvenido a la App de Tareas',
+              gretting,
               style: TextStyle(
                 fontSize: 22,
-                color: AppColors.primary,
+                color: AppColors.text,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -60,7 +65,7 @@ class WelcomeScreen
                         (
                           context,
                         ) {
-                          return const TaskListScreen();
+                          return TaskListScreen();
                         },
                   ),
                 );
