@@ -1,3 +1,4 @@
+import 'package:apptask_flutter/services/background_app_color.dart';
 import 'package:apptask_flutter/utils/app_colors.dart';
 import 'package:flutter/material.dart';
 import '../models/motivational_phrase.dart';
@@ -29,6 +30,7 @@ class _MotivationScreenState
         > {
   // Objeto que provee la funcion que devuelve una frase aleatoria.
   final PhraseService phraseService = PhraseService();
+  final color = BackgroundAppColor().getBackgroundColor();
 
   // ESTADO DE LA INTERFAZ
   MotivationalPhrase? currentPhrase;
@@ -56,6 +58,7 @@ class _MotivationScreenState
   ) {
     // ESTRUCTURA BASICA
     return Scaffold(
+      backgroundColor: color,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         title: Text(
@@ -90,6 +93,7 @@ class _MotivationScreenState
                         style: TextStyle(
                           fontSize: 18,
                           color: AppColors.text,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                       SizedBox(
@@ -99,6 +103,9 @@ class _MotivationScreenState
                       // MUESTRA EL AUTOR
                       Text(
                         currentPhrase!.author,
+                        style: TextStyle(
+                          color: AppColors.text,
+                        ),
                       ),
                       SizedBox(
                         height: 20,
