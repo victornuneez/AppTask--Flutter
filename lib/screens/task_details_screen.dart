@@ -1,4 +1,5 @@
 import 'package:apptask_flutter/models/task.dart';
+import 'package:apptask_flutter/services/background_app_color.dart';
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 
@@ -8,10 +9,12 @@ class TaskDetailScreen
   // Propiedad task que recibe los datos de la tarea
   final Task task;
 
-  const TaskDetailScreen({
+  TaskDetailScreen({
     super.key,
     required this.task,
   });
+
+  final color = BackgroundAppColor().getBackgroundColor();
 
   @override
   Widget build(
@@ -19,6 +22,7 @@ class TaskDetailScreen
   ) {
     // ESTRUCTURA BASICA DE LA PANTALLA
     return Scaffold(
+      backgroundColor: color,
       appBar: AppBar(
         backgroundColor: AppColors.primary,
         title: Text(
@@ -73,6 +77,9 @@ class TaskDetailScreen
                         fontSize: 16,
                         color: AppColors.text,
                       ),
+                    ),
+                    SizedBox(
+                      height: 16,
                     ),
                   ],
                 ),
