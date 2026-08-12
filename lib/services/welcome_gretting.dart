@@ -19,7 +19,7 @@ class WelcomeGretting {
             17) {
       return 'Buenas Tardes!';
     } else {
-      return 'Buenas noches';
+      return 'Buenas noches!';
     }
   }
 }
