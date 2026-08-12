@@ -1,13 +1,16 @@
 class Task {
   String title;
   String description;
+  bool isCompleted;
 
   Task({
     required this.title,
     required this.description,
+    required this.isCompleted,
   });
 
   // Funcion que hace la conversion del objeto Task a una estrutura de datos simple Map para facilitar el proceso de guardar una tarea en SharedPreference.
+  
   Map<
     String,
     dynamic
@@ -16,6 +19,7 @@ class Task {
     return {
       'title': title,
       'description': description,
+      'isCompleted': isCompleted,
     };
   }
 
@@ -30,6 +34,7 @@ class Task {
     return Task(
       title: map['title']!, // Los operadores "!" le dicen a dar que los valores existen y no seran null.
       description: map['description']!,
+      isCompleted: map['isCompleted'],
     );
   }
 }
