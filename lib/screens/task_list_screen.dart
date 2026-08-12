@@ -1,4 +1,6 @@
 import 'package:apptask_flutter/services/background_app_color.dart';
+import 'package:apptask_flutter/services/number_task.dart';
+import 'package:apptask_flutter/services/order_task_list.dart';
 import 'package:apptask_flutter/services/task_storage.dart';
 import 'package:apptask_flutter/utils/app_colors.dart';
 import 'package:apptask_flutter/widgets/task_card.dart';
@@ -89,6 +91,8 @@ class _TaskListScreenState
       tasks,
     );
   }
+  
+  
 
   // Funcion auxiliar para guardar una tarea, notifica el cambio de estado y guarda la nueva tarea en SharedPreference.
   Future<
@@ -102,6 +106,45 @@ class _TaskListScreenState
         tasks.add(
           task,
         );
+      },
+    );
+
+    await storage.saveTasks(
+      tasks,
+    );
+  }
+
+// Funcion para actualizar los datos de una tarea.
+  Future<
+    void
+  >
+  editTask(
+    Task task, Task newTask
+  ) async {
+    setState(
+      () {
+        final index = tasks.indexOf(task);
+        tasks[index] = newTask;
+      },
+    );
+
+    await storage.saveTasks(
+      tasks,
+    );
+
+// Funcion para actualizar estado de una tarea.
+  }
+  Future<
+    void
+  >
+  updateCompleteTask(
+    Task task, bool value
+  ) async {
+    setState(
+      () {
+        final index = tasks.indexOf(task);
+        Task taskStatus = tasks[index];
+        taskStatus.isCompleted = value;
       },
     );
 
@@ -129,10 +172,22 @@ class _TaskListScreenState
     );
   }
 
+// Instancia de la clase que ordena las listas. 
+  final orderTaskList = OrderTaskList();
+// Instancia de la clase con metodos para devolver el total de tareas, completas e incompletas.
+  final taskStadistics = TotalTask();
+
   @override
   Widget build(
     BuildContext context,
   ) {
+    // Lista ordenada de tareas.
+    final orderedListTask = orderTaskList.orderList(tasks);
+    // Total de tareas, completadas, incompletas.
+    final total = taskStadistics.totalTask(tasks);
+    final completed = taskStadistics.taskCompleted(tasks);
+    final incompleted = taskStadistics.taskIncompleted(tasks);
+
     // ESTRUTURA BASICA DE LA PANTALLA
     return Scaffold(
       backgroundColor: color,
@@ -155,7 +210,7 @@ class _TaskListScreenState
 
         // WIDGET ORGANIZA WIDGETS EN UNA LISTA CON SCROLL.
         child: ListView(
-          children: tasks.map(
+          children: orderedListTask.map(
             (
               task,
             ) {
@@ -167,22 +222,57 @@ class _TaskListScreenState
                 // SE ASIGNA UNA CARD QUE VISUALICE CADA TAREA DEL ESTADO
                 child: TaskCard(
                   task: task,
-                  onDelete: () {
-                    deleteTask(
-                      task,
-                    );
-                  },
-                  onTap: () {
-                    openTaskDetail(
-                      task,
-                    );
-                  },
+                  onDelete: deleteTask,
+                  onTap: openTaskDetail,
+                  onEdit: editTask,
+                  onUpdateIsCompleted: updateCompleteTask,
                 ),
               );
             },
           ).toList(),
         ),
       ),
+    
+      bottomNavigationBar: Padding(
+        padding: EdgeInsets.only(
+          bottom: 25
+        ),
+        child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('TOTAL', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.black),),
+                Text(total, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),),
+              ],
+            ),
+            ),
+            
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('COMPLETADAS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Colors.green),),
+                Text(completed, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.green),),
+              ],
+            ),
+            ),
+            
+          Flexible(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('INCOMPLETAS', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15,color: Colors.red),),
+                Text(incompleted, style: TextStyle(fontWeight: FontWeight.bold, color: Colors.red),),
+              ],
+            ),
+            ),
+        ],
+      ),
+        ), 
+      
 
       // BOTON FLOTANTE PARA AGREGAR TAREAS
       floatingActionButton: FloatingActionButton(
@@ -257,6 +347,7 @@ class _TaskListScreenState
                           final task = Task(
                             title: titleController.text,
                             description: descriptionController.text,
+                            isCompleted: false,
                           );
 
                           // Usamos el metodo para guardar la tarea nueva y actualizar la interfaz
