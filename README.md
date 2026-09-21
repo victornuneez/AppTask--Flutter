@@ -1,10 +1,10 @@
-# 📋 AppTask Flutter
+# AppTask Flutter
 
 Aplicación móvil desarrollada en **Flutter** que combina un gestor de tareas con una sección de frases motivacionales, pensada para ayudar al usuario a organizar su día y mantenerse inspirado.
 
 ---
 
-## ✨ Características principales
+## Características principales
 
 - **Pantalla de bienvenida** con saludo dinámico según la hora del día (buenos días / buenas tardes / buenas noches) y fondo que cambia de color según el momento del día.
 - **Lista de tareas**: creación, edición, eliminación y marcado de tareas como completadas.
@@ -17,7 +17,7 @@ Aplicación móvil desarrollada en **Flutter** que combina un gestor de tareas c
 
 ---
 
-## 🛠️ Tecnologías utilizadas
+## Tecnologías utilizadas
 
 - **[Flutter](https://flutter.dev/)** — Framework principal para UI multiplataforma (Android / iOS).
 - **[Dart](https://dart.dev/)** — Lenguaje de programación.
@@ -25,7 +25,7 @@ Aplicación móvil desarrollada en **Flutter** que combina un gestor de tareas c
 
 ---
 
-## 📂 Estructura del proyecto
+## Estructura del proyecto
 
 ```
 lib/
@@ -55,7 +55,7 @@ lib/
 
 ---
 
-## 🧭 Flujo de navegación
+## Flujo de navegación
 
 ```
 WelcomeScreen
@@ -68,7 +68,7 @@ WelcomeScreen
 
 ---
 
-## 📱 Pantallas
+## Pantallas
 
 ### 1. Bienvenida (`welcome_screen.dart`)
 Saluda al usuario según la hora del día y ofrece acceso a la lista de tareas y a las frases motivacionales.
@@ -89,7 +89,7 @@ Muestra una frase aleatoria con su autor, tomada de una lista local (`motivation
 
 ---
 
-## 💾 Persistencia de datos
+## Persistencia de datos
 
 Las tareas se almacenan localmente con `shared_preferences`, serializadas como JSON:
 
@@ -100,7 +100,7 @@ De esta forma, las tareas persisten aunque la app se cierre o el dispositivo se 
 
 ---
 
-## 🚀 Instalación y ejecución
+## Instalación y ejecución
 
 ### Requisitos previos
 - Tener instalado [Flutter SDK](https://docs.flutter.dev/get-started/install).
@@ -137,9 +137,18 @@ flutter build ios --release
 
 ---
 
-## 📦 Dependencias principales (`pubspec.yaml`)
+## Dependencias principales (`pubspec.yaml`)
 
 - `flutter`
 - `shared_preferences`
 
 ---
+
+## Limitaciones
+
+La compatibilidad concreta depende del dispositivo y de la versión de Flutter/Dart indicada en `pubspec.yaml`.
+
+## Autor
+
+Victor Nunez
+
