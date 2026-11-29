@@ -11,7 +11,7 @@ Aplicación móvil desarrollada en **Flutter** que combina un gestor de tareas c
 - **Ordenamiento automático**: las tareas pendientes se muestran antes que las completadas.
 - **Estadísticas rápidas**: total de tareas, completadas e incompletas, visibles en la parte inferior de la pantalla.
 - **Detalle de tarea**: pantalla dedicada para ver título y descripción de cada tarea.
-- **Persistencia local** de las tareas usando `SharedPreferences`, por lo que no se pierden al cerrar la app.
+- **Persistencia local** de las tareas usando `SharedPreferences`, para recuperar las tareas al volver a abrir la app, siempre que los datos permanezcan disponibles.
 - **Frases motivacionales**: pantalla con frases aleatorias (tomadas de una lista predefinida) y botón para refrescar.
 - **Navegación** entre pantallas mediante `Navigator` de Flutter.
 
@@ -107,9 +107,9 @@ Las tareas se almacenan localmente con `shared_preferences`, serializadas como J
 - `TaskStorage.saveTasks()` — convierte la lista de `Task` a JSON y la guarda.
 - `TaskStorage.getTasks()` — recupera el JSON guardado y lo convierte de vuelta a una lista de `Task`.
 
-El guardado se realiza antes de actualizar el estado visual. Las operaciones se serializan para evitar escrituras simultáneas; si falla la lectura, se bloquean las modificaciones para no sobrescribir los datos existentes. El ordenamiento conserva la lista original. La edición precarga los datos y mantiene el estado completado.
+`TaskStorage.saveTasks()` guarda la lista completa como JSON bajo la clave `tasks` y comprueba el resultado de `setString`. `TaskListScreen` actualiza su estado visual únicamente cuando el guardado finaliza correctamente. La bandera `_saving` impide iniciar otra escritura desde esa instancia de la pantalla mientras hay una operación en curso; no es una cola ni un bloqueo global del almacenamiento. Si falla la lectura o la deserialización, esa pantalla bloquea las modificaciones para evitar sobrescribir los datos existentes. El ordenamiento conserva la lista original. La edición precarga los datos y mantiene el estado completado.
 
-Las tareas normalmente se conservan entre reinicios, salvo eliminación de datos, desinstalación o fallos del almacenamiento.
+Las tareas normalmente se conservan entre reinicios, pero SharedPreferences no garantiza que una escritura haya llegado de forma durable al almacenamiento físico al retornar. Los datos también pueden perderse por desinstalación, borrado de datos o fallos del dispositivo. No existe sincronización ni respaldo remoto.
 
 ---
 
