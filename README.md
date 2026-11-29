@@ -89,29 +89,42 @@ Muestra una frase aleatoria con su autor, tomada de una lista local (`motivation
 
 ---
 
-## Persistencia de datos
+## Arquitectura y persistencia de datos
+
+```mermaid
+flowchart TD
+    U[TaskListScreen] --> T[Task]
+    T --> S[TaskStorage]
+    S --> J[Serialización JSON]
+    J --> P[SharedPreferences]
+    P --> S
+    S --> U
+```
+
 
 Las tareas se almacenan localmente con `shared_preferences`, serializadas como JSON:
 
 - `TaskStorage.saveTasks()` — convierte la lista de `Task` a JSON y la guarda.
 - `TaskStorage.getTasks()` — recupera el JSON guardado y lo convierte de vuelta a una lista de `Task`.
 
-De esta forma, las tareas persisten aunque la app se cierre o el dispositivo se reinicie.
+El guardado se realiza antes de actualizar el estado visual. Las operaciones se serializan para evitar escrituras simultáneas; si falla la lectura, se bloquean las modificaciones para no sobrescribir los datos existentes. El ordenamiento conserva la lista original. La edición precarga los datos y mantiene el estado completado.
+
+Las tareas normalmente se conservan entre reinicios, salvo eliminación de datos, desinstalación o fallos del almacenamiento.
 
 ---
 
 ## Instalación y ejecución
 
 ### Requisitos previos
-- Tener instalado [Flutter SDK](https://docs.flutter.dev/get-started/install).
+- Tener instalado [Flutter SDK](https://docs.flutter.dev/get-started/install) con Dart compatible con ^3.12.2.
 - Tener configurado un emulador (Android/iOS) o un dispositivo físico conectado.
 
 ### Pasos
 
 ```bash
 # 1. Clonar el repositorio
-git clone <URL_DEL_REPOSITORIO>
-cd apptask_flutter
+git clone https://github.com/victornuneez/AppTask--Flutter.git
+cd AppTask--Flutter
 
 # 2. Instalar las dependencias
 flutter pub get
@@ -144,9 +157,18 @@ flutter build ios --release
 
 ---
 
+## Verificación
+
+```bash
+flutter analyze
+flutter test
+```
+
+Las pruebas incluyen navegación inicial, persistencia simulada, ordenamiento y validación del modelo. Comprobar manualmente la creación, edición (incluidas tareas completadas), eliminación, cambios rápidos, reapertura y formularios en pantallas pequeñas.
+
 ## Limitaciones
 
-La compatibilidad concreta depende del dispositivo y de la versión de Flutter/Dart indicada en `pubspec.yaml`.
+Proyecto académico local. No incorpora backend, cuentas, sincronización, notificaciones ni base de datos remota. SharedPreferences no garantiza persistencia durable para datos críticos. La compatibilidad depende del dispositivo y de Flutter/Dart. Las frases y sus atribuciones son datos locales de ejemplo.
 
 ## Autor
 
