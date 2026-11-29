@@ -136,6 +136,26 @@ flutter doctor
 flutter run
 ```
 
+### Ejecutar en el navegador
+
+```bash
+flutter run -d chrome
+```
+
+### Publicación en GitHub Pages
+
+El workflow `.github/workflows/pages.yml` instala Flutter estable, resuelve las dependencias, ejecuta las pruebas y genera el sitio estático:
+
+```bash
+flutter build web --release --base-href /AppTask--Flutter/
+```
+
+Seleccionar Settings > Pages > Build and deployment > Source > GitHub Actions. El despliegue se realiza desde main después de una compilación exitosa.
+
+URL prevista: https://victornuneez.github.io/AppTask--Flutter/ (disponible después del despliegue exitoso).
+
+En la versión web las tareas se guardan mediante SharedPreferences en el almacenamiento local del navegador. No se sincronizan entre dispositivos o navegadores; pueden perderse al borrar los datos del sitio. No requiere backend.
+
 ### Generar build para dispositivos reales
 
 **Android:**
