@@ -23,12 +23,8 @@ class MyApp
     // Configura los elementos generales.
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Material App',
-      home: Scaffold(
-        body: Center(
-          child: WelcomeScreen(),
-        ),
-      ),
+      title: 'AppTask',
+      home: WelcomeScreen(),
     );
   }
 }

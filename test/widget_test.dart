@@ -1,30 +1,40 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:apptask_flutter/main.dart';
+import 'package:apptask_flutter/models/task.dart';
+import 'package:apptask_flutter/services/task_storage.dart';
+import 'package:apptask_flutter/services/order_task_list.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('Inicio y navegación a tareas', (tester) async {
+    SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(const MyApp());
+    expect(find.text('Mis tareas'), findsOneWidget);
+    await tester.tap(find.text('Mis tareas'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lista de Tareas'), findsOneWidget);
+  });
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  test('Guarda y recupera una tarea completada', () async {
+    SharedPreferences.setMockInitialValues({});
+    final storage = TaskStorage();
+    await storage.saveTasks([
+      Task(title: 'SQL', description: 'Practicar consultas', isCompleted: true),
+    ]);
+    final tasks = await storage.getTasks();
+    expect(tasks.single.title, 'SQL');
+    expect(tasks.single.isCompleted, isTrue);
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  test('Ordena pendientes primero sin modificar la lista', () {
+    final done = Task(title: 'A', description: 'A', isCompleted: true);
+    final pending = Task(title: 'B', description: 'B', isCompleted: false);
+    final tasks = [done, pending];
+    expect(OrderTaskList().orderList(tasks), [pending, done]);
+    expect(tasks, [done, pending]);
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  test('Rechaza una tarea con datos inválidos', () {
+    expect(() => Task.fromMap({'title': 1}), throwsFormatException);
   });
 }

@@ -3,198 +3,149 @@ import 'package:flutter/material.dart';
 import '../models/task.dart';
 
 // Widget reutilizable que representa visualmente una tarea.
-class TaskCard
-    extends
-        StatelessWidget {
+class TaskCard extends StatelessWidget {
   final Task task;
-  final void Function(Task) onDelete;
+  final bool enabled;
+  final Future<bool> Function(Task) onDelete;
   final void Function(Task) onTap;
-  final void Function (Task, Task) onEdit;
-  final void Function (Task, bool) onUpdateIsCompleted;
-  
+  final Future<bool> Function(Task, Task) onEdit;
+  final Future<bool> Function(Task, bool) onUpdateIsCompleted;
 
-
-   const TaskCard({
+  const TaskCard({
     super.key,
     required this.task,
+    this.enabled = true,
     required this.onDelete,
     required this.onTap,
     required this.onEdit,
     required this.onUpdateIsCompleted,
-
   });
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-    //Widget que detecta acciones que hace el usuario con la pantalla, agrega funcionalidad a la Card.
+  Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: (){
-        onTap(task);
-      },
-
-      // WIDGET VISUAL QUE FORMA LA CARD.
+      onTap: () => onTap(task),
       child: Card(
-        color: task.isCompleted
-            ? Colors.lightGreen
-            : AppColors.card,
+        color: task.isCompleted ? Colors.lightGreen : AppColors.card,
         child: Padding(
-          padding: EdgeInsets.all(
-            12,
-          ),
+          padding: const EdgeInsets.all(12),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                task.title,
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
+              Expanded(
+                child: Text(
+                  task.title,
+                  style: TextStyle(color: AppColors.text, fontSize: 18, fontWeight: FontWeight.bold),
                 ),
               ),
-          Row(
-            children: [
-
-              // OPCION DE MARCAR LA TAREA COMO COMPLETADA
               Checkbox(
-                value: task.isCompleted, 
-                onChanged: (value){ // Nuevo valor producido por el cambio.
-                  onUpdateIsCompleted(task, value!);
-                }
-                ),
-
-              // BOTON DE EDITAR UNA TAREA  
-              IconButton(
-                onPressed: (){
-                final titleController = TextEditingController();
-                final descriptionController = TextEditingController();
-
-                  showDialog(
-            context: context,
-            builder:
-                (
-                  context,
-                ) {
-                  // WIDGET QUE REPRESENTA LA VENTANA Y SU CONTENIDO
-                  return AlertDialog(
-                    content: SizedBox(
-                      height: 155,
-                      child: Form(
-                        child: Column(
-                          children: [
-                            // CAMPO DE TITULO
-                            TextFormField(
-                              maxLength: 25,
-                              controller: titleController,
-                              decoration: InputDecoration(
-                                labelText: 'Titulo',
-                              ),
-                              validator:
-                                  (
-                                    value,
-                                  ) {
-                                    if (value ==
-                                            null ||
-                                        value.trim().isEmpty) {
-                                      return 'Campo requerido';
-                                    }
-                                    return null;
-                                  },
-                            ),
-                            // CAMPO DE DESCRIPCION
-                            TextFormField(
-                              maxLength: 31,
-                              controller: descriptionController,
-                              decoration: InputDecoration(
-                                labelText: 'Descripcion',
-                              ),
-                              validator:
-                                  (
-                                    value,
-                                  ) {
-                                    if (value ==
-                                            null ||
-                                        value.trim().isEmpty) {
-                                      return 'Campo requerido';
-                                    }
-                                    return null;
-                                  },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    actions: [
-                      // BOTON DE GUARDAR
-                      ElevatedButton(
-                        onPressed: () async {
-                        
-                          final newTask = Task(
-                            title: titleController.text,
-                            description: descriptionController.text,
-                            isCompleted: false,
-                          );
-
-                          onEdit(task, newTask);
-
-                          // Limpia los campos del dialog
-                          titleController.clear();
-                          descriptionController.clear();
-
-                          // Cierra la ventana de dialog.
-                          Navigator.pop(
-                            // ignore: use_build_context_synchronously
-                            context,
-                          );
-                        },
-                        child: Text(
-                          'Guardar',
-                        ),
-                      ),
-
-                      // BOTON DE CANCELAR
-                      ElevatedButton(
-                        onPressed: () {
-                          Navigator.pop(
-                            context,
-                          );
-                          // Limpia los campos del dialog
-                          titleController.clear();
-                          descriptionController.clear();
-                        },
-                        child: Text(
-                          'Cancelar',
-                        ),
-                      ),
-                    ],
-                  );
-                },
-          );
-                },
-                icon: Icon(
-                  Icons.edit,
-                  color: AppColors.secondary,
-                ),
+                value: task.isCompleted,
+                onChanged: enabled ? (value) {
+                  if (value != null) onUpdateIsCompleted(task, value);
+                } : null,
               ),
-
-              // BOTON DE BORRAR UNA TAREA
               IconButton(
-                onPressed: () {
-                  onDelete(task); 
-                  },
-                icon: Icon(
-                  Icons.delete,
-                  color: AppColors.secondary,
-                ),
+                tooltip: 'Editar',
+                onPressed: enabled ? () => showDialog<void>(
+                  context: context,
+                  builder: (_) => _EditTaskDialog(task: task, onEdit: onEdit),
+                ) : null,
+                icon: Icon(Icons.edit, color: AppColors.secondary),
               ),
-            ],
-          ),
+              IconButton(
+                tooltip: 'Eliminar',
+                onPressed: enabled ? () { onDelete(task); } : null,
+                icon: Icon(Icons.delete, color: AppColors.secondary),
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+// El diálogo posee sus propios controladores y conserva el estado completado.
+class _EditTaskDialog extends StatefulWidget {
+  final Task task;
+  final Future<bool> Function(Task, Task) onEdit;
+
+  const _EditTaskDialog({required this.task, required this.onEdit});
+
+  @override
+  State<_EditTaskDialog> createState() => _EditTaskDialogState();
+}
+
+class _EditTaskDialogState extends State<_EditTaskDialog> {
+  final formKey = GlobalKey<FormState>();
+  late final TextEditingController titleController;
+  late final TextEditingController descriptionController;
+  bool saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    titleController = TextEditingController(text: widget.task.title);
+    descriptionController = TextEditingController(text: widget.task.description);
+  }
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    descriptionController.dispose();
+    super.dispose();
+  }
+
+  String? validate(String? value) =>
+      value == null || value.trim().isEmpty ? 'Campo requerido' : null;
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      scrollable: true,
+      content: Form(
+        key: formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: titleController,
+              maxLength: 25,
+              decoration: const InputDecoration(labelText: 'Titulo'),
+              validator: validate,
+            ),
+            TextFormField(
+              controller: descriptionController,
+              maxLength: 31,
+              decoration: const InputDecoration(labelText: 'Descripcion'),
+              validator: validate,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        ElevatedButton(
+          onPressed: saving ? null : () async {
+            if (!formKey.currentState!.validate()) return;
+            setState(() => saving = true);
+            final saved = await widget.onEdit(widget.task, Task(
+              title: titleController.text.trim(),
+              description: descriptionController.text.trim(),
+              isCompleted: widget.task.isCompleted,
+            ));
+            if (!mounted) return;
+            if (saved) {
+              Navigator.pop(context);
+            } else {
+              setState(() => saving = false);
+            }
+          },
+          child: const Text('Guardar'),
+        ),
+        ElevatedButton(
+          onPressed: saving ? null : () => Navigator.pop(context),
+          child: const Text('Cancelar'),
+        ),
+      ],
     );
   }
 }

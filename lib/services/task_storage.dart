@@ -16,8 +16,6 @@ class TaskStorage {
     tasks,
   ) async {
     // Obtenemos la referencia al objeto que nos permitira acceder al almacenamiento local.
-    final prefs = await SharedPreferences.getInstance();
-
     final taskMap = tasks
         .map(
           (
@@ -32,10 +30,12 @@ class TaskStorage {
     );
 
     // Guarda como String la lista completa de tareas
-    await prefs.setString(
+    final prefs = await SharedPreferences.getInstance();
+    final saved = await prefs.setString(
       'tasks',
       tasksJson,
     );
+    if (!saved) throw StateError('No se pudieron guardar las tareas');
   }
 
   // -------------------------------------------------------------------
