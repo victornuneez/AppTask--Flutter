@@ -50,108 +50,66 @@ class _TaskListScreenState
     loadTasks();
   }
 
-  // Funcion que obtiene la lista de tareas guardadas, las guarda en el estado y notifica a flutter sobre el cambio.
-  Future<
-    void
-  >
-  loadTasks() async {
-    final loadedTasks = await storage.getTasks();
+  bool _loading = true;
+  bool _saving = false;
+  String? _loadError;
 
-    setState(
-      () {
+  Future<void> loadTasks() async {
+    try {
+      final loadedTasks = await storage.getTasks();
+      if (!mounted) return;
+      setState(() {
         tasks = loadedTasks;
-      },
-    );
+        _loadError = null;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _loadError = 'No se pudieron leer las tareas. Los datos guardados no se modificaron.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
-  // Objetos controllers que guardaran el titulo y descripcion insertado por el usuario para crear una nueva tarea.
   final titleController = TextEditingController();
   final descriptionController = TextEditingController();
-  final formKey =
-      GlobalKey<
-        FormState
-      >();
+  final formKey = GlobalKey<FormState>();
 
-  // Funcion que elimina una tarea y avisa a flutter del cambio en el estado.
-  Future<
-    void
-  >
-  deleteTask(
-    Task task,
-  ) async {
-    setState(
-      () {
-        tasks.remove(
-          task,
-        );
-      },
-    );
-
-    await storage.saveTasks(
-      tasks,
-    );
-  }
-  
-  
-
-  // Funcion auxiliar para guardar una tarea, notifica el cambio de estado y guarda la nueva tarea en SharedPreference.
-  Future<
-    void
-  >
-  addTask(
-    Task task,
-  ) async {
-    setState(
-      () {
-        tasks.add(
-          task,
-        );
-      },
-    );
-
-    await storage.saveTasks(
-      tasks,
-    );
+  @override
+  void dispose() {
+    titleController.dispose();
+    descriptionController.dispose();
+    super.dispose();
   }
 
-// Funcion para actualizar los datos de una tarea.
-  Future<
-    void
-  >
-  editTask(
-    Task task, Task newTask
-  ) async {
-    setState(
-      () {
-        final index = tasks.indexOf(task);
-        tasks[index] = newTask;
-      },
-    );
-
-    await storage.saveTasks(
-      tasks,
-    );
-
-// Funcion para actualizar estado de una tarea.
+  // Persiste primero y actualiza la interfaz solo si el guardado tuvo éxito.
+  Future<bool> _save(List<Task> next) async {
+    if (_loading || _saving || _loadError != null || !mounted) return false;
+    setState(() => _saving = true);
+    try {
+      await storage.saveTasks(next);
+      if (mounted) setState(() => tasks = next);
+      return true;
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudieron guardar las tareas.')),
+      );
+      return false;
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
-  Future<
-    void
-  >
-  updateCompleteTask(
-    Task task, bool value
-  ) async {
-    setState(
-      () {
-        final index = tasks.indexOf(task);
-        Task taskStatus = tasks[index];
-        taskStatus.isCompleted = value;
-      },
-    );
 
-    await storage.saveTasks(
-      tasks,
-    );
+  Future<bool> deleteTask(Task task) =>
+      _save(tasks.where((item) => !identical(item, task)).toList());
+
+  Future<bool> addTask(Task task) => _save([...tasks, task]);
+
+  Future<bool> editTask(Task task, Task newTask) async {
+    if (!tasks.contains(task)) return false;
+    return _save(tasks.map((item) => identical(item, task) ? newTask : item).toList());
   }
+
+  Future<bool> updateCompleteTask(Task task, bool value) =>
+      editTask(task, Task(title: task.title, description: task.description, isCompleted: value));
 
   // Funcion que crea y navega a la pantalla de detalles de una tarea.
   void openTaskDetail(
@@ -209,7 +167,7 @@ class _TaskListScreenState
         ),
 
         // WIDGET ORGANIZA WIDGETS EN UNA LISTA CON SCROLL.
-        child: ListView(
+        child: _loading ? const Center(child: CircularProgressIndicator()) : _loadError != null ? Center(child: Text(_loadError!)) : ListView(
           children: orderedListTask.map(
             (
               task,
@@ -221,6 +179,8 @@ class _TaskListScreenState
 
                 // SE ASIGNA UNA CARD QUE VISUALICE CADA TAREA DEL ESTADO
                 child: TaskCard(
+                  key: ObjectKey(task),
+                  enabled: !_saving,
                   task: task,
                   onDelete: deleteTask,
                   onTap: openTaskDetail,
@@ -277,7 +237,9 @@ class _TaskListScreenState
       // BOTON FLOTANTE PARA AGREGAR TAREAS
       floatingActionButton: FloatingActionButton(
         backgroundColor: AppColors.primary,
-        onPressed: () {
+        onPressed: _loading || _saving || _loadError != null ? null : () {
+          titleController.clear();
+          descriptionController.clear();
           // FUNCION DE FLUTTER PARA ABRIR UNA VENTANA FLOTANTE ENCIMA DE LA PANTALLA ACTUAL
           showDialog(
             context: context,
@@ -287,11 +249,12 @@ class _TaskListScreenState
                 ) {
                   // WIDGET QUE REPRESENTA LA VENTANA Y SU CONTENIDO
                   return AlertDialog(
+                    scrollable: true,
                     content: SizedBox(
-                      height: 155,
                       child: Form(
                         key: formKey,
                         child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             // CAMPO DE TITULO
                             TextFormField(
@@ -345,25 +308,17 @@ class _TaskListScreenState
 
                           // Crea on objeto que guarda los inputs del usuario.
                           final task = Task(
-                            title: titleController.text,
-                            description: descriptionController.text,
+                            title: titleController.text.trim(),
+                            description: descriptionController.text.trim(),
                             isCompleted: false,
                           );
 
                           // Usamos el metodo para guardar la tarea nueva y actualizar la interfaz
-                          await addTask(
-                            task,
-                          );
-
-                          // Limpia los campos del dialog
+                          final saved = await addTask(task);
+                          if (!mounted || !context.mounted || !saved) return;
                           titleController.clear();
                           descriptionController.clear();
-
-                          // Cierra la ventana de dialog.
-                          Navigator.pop(
-                            // ignore: use_build_context_synchronously
-                            context,
-                          );
+                          Navigator.pop(context);
                         },
                         child: Text(
                           'Guardar',
