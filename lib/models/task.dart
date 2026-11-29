@@ -31,10 +31,17 @@ class Task {
     >
     map,
   ) {
+    final title = map['title'];
+    final description = map['description'];
+    final completed = map['isCompleted'];
+    if (title is! String || description is! String ||
+        (completed != null && completed is! bool)) {
+      throw const FormatException('Tarea inválida');
+    }
     return Task(
-      title: map['title']!, // Los operadores "!" le dicen a dar que los valores existen y no seran null.
-      description: map['description']!,
-      isCompleted: map['isCompleted'],
+      title: title,
+      description: description,
+      isCompleted: completed == true,
     );
   }
 }
