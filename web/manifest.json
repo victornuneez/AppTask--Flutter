@@ -1,11 +1,11 @@
 {
-    "name": "apptask_flutter",
-    "short_name": "apptask_flutter",
+    "name": "AppTask",
+    "short_name": "AppTask",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Gestor de tareas y frases motivacionales con almacenamiento local.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
