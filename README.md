@@ -1,5 +1,9 @@
 # AppTask Flutter
 
+**[▶ Probar AppTask en el navegador](https://victornuneez.github.io/AppTask--Flutter/)**
+
+> La demo web puede abrirse desde el celular sin instalar un APK. Las tareas se guardan localmente en ese navegador; no se sincronizan entre dispositivos.
+
 Aplicación móvil desarrollada en **Flutter** que combina un gestor de tareas con una sección de frases motivacionales, pensada para ayudar al usuario a organizar su día y mantenerse inspirado.
 
 ---
